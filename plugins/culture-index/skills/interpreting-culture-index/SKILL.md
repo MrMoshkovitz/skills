@@ -1,6 +1,7 @@
 ---
 name: interpreting-culture-index
-description: Use when interpreting Culture Index surveys, CI profiles, behavioral assessments, or personality data. Supports individual interpretation, team composition (gas/brake/glue), burnout detection, profile comparison, hiring profiles, manager coaching, interview transcript analysis for trait prediction, candidate debrief, onboarding planning, and conflict mediation. Handles PDF vision or JSON input.
+description: Interprets Culture Index (CI) surveys, behavioral profiles, and personality assessment data. Supports individual profile interpretation, team composition analysis (gas/brake/glue), burnout detection, profile comparison, hiring profiles, manager coaching, interview transcript analysis for trait prediction, candidate debrief, onboarding planning, and conflict mediation. Accepts extracted JSON or PDF input via OpenCV extraction script. Use when the user shares a Culture Index PDF or JSON profile, asks what someone's CI traits mean, compares Culture Index profiles across a team or against a hiring profile, or asks about burnout risk from Survey-versus-Job gaps.
+allowed-tools: Bash Read Grep Glob Write
 ---
 
 <essential_principles>
@@ -58,6 +59,23 @@ Only these two traits break the "no absolute comparison" rule.
 
 </essential_principles>
 
+## When to Use
+
+- Interpreting Culture Index survey results (individual or team)
+- Analyzing CI profiles from PDF or JSON data
+- Assessing team composition using Gas/Brake/Glue framework
+- Detecting burnout risk by comparing Survey vs Job graphs
+- Defining hiring profiles based on CI trait patterns
+- Coaching managers on how to work with specific CI profiles
+- Predicting CI traits from interview transcripts
+- Mediating team conflict using CI profile data
+
+## When NOT to Use
+
+- For non-CI behavioral assessments (DISC, Myers-Briggs, StrengthsFinder, Predictive Index, Enneagram)
+- For clinical psychological assessments or diagnoses
+- As the sole basis for hiring/firing decisions — CI is one data point among many
+
 <input_formats>
 
 **JSON (Use if available)**
@@ -104,12 +122,12 @@ When given a PDF:
 1. Check if JSON already exists (same directory as PDF, or ask user)
 2. If not, run extraction with verification:
    ```bash
-   uv run {baseDir}/scripts/extract_pdf.py --verify /path/to/file.pdf [output.json]
+   uv run --no-project {baseDir}/scripts/extract_pdf.py --verify /path/to/file.pdf [output.json]
    ```
 3. Visually confirm the verification summary matches the PDF
 4. Use the extracted JSON for interpretation
 
-**If uv is not installed:** Stop and instruct user to install it (`brew install uv` or `pip install uv`). Do NOT fall back to vision.
+**If uv is not installed:** Stop and instruct user to install it (`brew install uv` or `curl -LsSf https://astral.sh/uv/install.sh | sh`). Do NOT fall back to vision.
 
 **PDF Vision (Reference Only)**
 
@@ -126,7 +144,7 @@ Vision may be used ONLY to verify extracted values look reasonable, NOT to extra
    - Check if user provided JSON path
 2. **If only PDF:** Run extraction script with `--verify` flag
    ```bash
-   uv run {baseDir}/scripts/extract_pdf.py --verify /path/to/file.pdf [output.json]
+   uv run --no-project {baseDir}/scripts/extract_pdf.py --verify /path/to/file.pdf [output.json]
    ```
 3. **If extraction fails:** Report error, do NOT fall back to vision
 
@@ -211,6 +229,25 @@ Report to user:
 
 **Patterns:**
 - `patterns-archetypes.md` - Behavioral patterns, trait combinations, archetypes
+
+**Archetype Deep Profiles** (`archetype-*.md`):
+- `archetype-administrator.md` - The Administrator (High A, High B, Low C, Mid D)
+- `archetype-coordinator.md` - The Coordinator (Low A, High B, Mid C, Low D)
+- `archetype-craftsman.md` - The Craftsman (Low A, Low B, High C, High D)
+- `archetype-daredevil.md` - The Daredevil (High A, Low B, Low C, Low D)
+- `archetype-debater.md` - The Debater (Mid A, Mid-High B, Low C, High D)
+- `archetype-facilitator.md` - The Facilitator (Low A, Mid B, Mid C, Low D)
+- `archetype-influencer.md` - The Influencer (Low A, High B, Low C, Low D)
+- `archetype-operator.md` - The Operator (Low A, Low B, High C, Mid-High D)
+- `archetype-persuader.md` - The Persuader (High A, High B, Low C, Low D)
+- `archetype-philosopher.md` - The Philosopher (Low A, Low B, High C, Low D)
+- `archetype-rainmaker.md` - The Rainmaker (High A, High B, Low C, Low D)
+- `archetype-scholar.md` - The Scholar (High A, Low B, Low C, High D)
+- `archetype-socializer.md` - The Socializer (Low A, High B, Low C, Low D)
+- `archetype-specialist.md` - The Specialist (Low A, Low B, High C, Mid D)
+- `archetype-technical-expert.md` - The Technical Expert (Low A, Low B, High C, Low D)
+- `archetype-traditionalist.md` - The Traditionalist (Low A, Low B, High C, High D)
+- `archetype-trailblazer.md` - The Trailblazer (High A, Mid B, Mid C, Low D)
 
 **Application:**
 - `motivators.md` - How to motivate each trait type

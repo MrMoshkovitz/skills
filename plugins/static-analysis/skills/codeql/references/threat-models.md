@@ -14,31 +14,20 @@ Control which source categories are active during CodeQL analysis. By default, o
 
 ## Default Behavior
 
-With no `--threat-models` flag, CodeQL uses `remote` only. This is correct for most web applications and APIs. Expanding beyond `remote` is useful when the application's trust boundary extends to local inputs.
+With no `--threat-model` flag, CodeQL uses `remote` only (the `default` group). This is correct for most web applications and APIs. Expanding beyond `remote` is useful when the application's trust boundary extends to local inputs.
 
 ## Usage
 
-Enable additional threat models with the `--threat-models` flag:
+Enable additional threat models with the `--threat-model` flag (singular, NOT `--threat-models`):
 
-```bash
-# Web service (default — remote only)
-codeql database analyze codeql.db \
-  -- codeql/python-queries
+| Application | Flags to add to `codeql database analyze "$DB_NAME"` |
+|---|---|
+| Web service | none — `remote` is the default |
+| CLI tool, local users untrusted | `--threat-model local` |
+| Container reading env from an untrusted orchestrator | `--threat-model local --threat-model environment` |
+| Audit mode, every input vector | `--threat-model all` |
+| Everything except stored data, to cut noise | `--threat-model all --threat-model '!database'` |
 
-# CLI tool — local users can provide malicious input
-codeql database analyze codeql.db \
-  --threat-models=remote,local \
-  -- codeql/python-queries
-
-# Container app reading env vars from untrusted orchestrator
-codeql database analyze codeql.db \
-  --threat-models=remote,environment \
-  -- codeql/python-queries
-
-# Full coverage — audit mode for all input vectors
-codeql database analyze codeql.db \
-  --threat-models=remote,local,environment,database,file \
-  -- codeql/python-queries
-```
+The `--threat-model` flag can be repeated. Each invocation adds (or removes with `!` prefix) a threat model group. The `remote` group is always enabled by default — use `--threat-model '!default'` to disable it (rare). The `all` group enables everything, and `!<name>` disables a specific model.
 
 Multiple models can be combined. Each additional model expands the set of sources CodeQL considers tainted, increasing coverage but potentially increasing false positives. Start with the narrowest set that matches the application's actual threat model, then expand if needed.
